@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Desk AI Orchestrator — презентация</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07151b;
+      --panel: #10272d;
+      --panel-alt: #143139;
+      --line: #2a4b50;
+      --text: #eef7f4;
+      --muted: #a9bfba;
+      --mint: #72e0ba;
+      --lime: #d3ef86;
+      --orange: #f0bf78;
+      --blue: #9dcfdf;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+    a { color: var(--mint); }
+    button { font: inherit; }
+    .deck { max-width: 1540px; margin: auto; }
+    .slide {
+      position: relative;
+      min-height: 100vh;
+      padding: clamp(32px, 5vw, 76px) clamp(24px, 6vw, 92px) 100px;
+      overflow: hidden;
+      background: radial-gradient(circle at 95% 3%, #1b4241 0, transparent 33%), var(--bg);
+    }
+    .slide::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      bottom: -180px;
+      width: 380px;
+      height: 380px;
+      border: 1px solid #335953;
+      border-radius: 50%;
+      opacity: .35;
+      pointer-events: none;
+    }
+    .slide[hidden] { display: none; }
+    .slide:not([hidden]) { animation: slide-in .22s ease-out both; }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      color: var(--mint);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--mint); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 950px; margin-bottom: 22px; font-size: clamp(3rem, 7vw, 6.7rem); line-height: .98; letter-spacing: -.055em; }
+    h2 { margin-bottom: 12px; font-size: clamp(2rem, 4vw, 3.65rem); line-height: 1.08; letter-spacing: -.04em; }
+    h3 { margin-bottom: 9px; font-size: 1.08rem; line-height: 1.25; }
+    .lead { max-width: 950px; color: var(--muted); font-size: clamp(1.05rem, 1.65vw, 1.35rem); }
+    .accent { color: var(--mint); }
+    .muted { color: var(--muted); }
+    .small { font-size: .84rem; }
+    .hero { display: flex; flex-direction: column; justify-content: center; }
+    .hero p { max-width: 740px; }
+    .hero-mark { margin: 28px 0 42px; color: var(--muted); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+    .tags, .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+    .tag, .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--text);
+      font-size: .76rem;
+      font-weight: 600;
+    }
+    .chip { color: var(--mint); background: #193c36; border-color: #315d50; }
+    .grid { display: grid; gap: 14px; margin-top: 30px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(21, 48, 52, .95), rgba(11, 32, 38, .95));
+    }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card p, .card li { color: var(--muted); }
+    .card strong { color: var(--text); }
+    .number { display: block; margin-bottom: 24px; color: var(--mint); font-size: .82rem; font-weight: 700; letter-spacing: .08em; }
+    .callout {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-left: 3px solid var(--mint);
+      border-radius: 0 9px 9px 0;
+      background: #142e2e;
+      color: #d5e7df;
+    }
+    .callout.warning { border-color: var(--orange); background: #342d24; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 30px 0 12px; }
+    .flow.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .flow .card { position: relative; padding: 20px; }
+    .flow .card:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 24px;
+      right: -17px;
+      z-index: 1;
+      color: var(--mint);
+      font-size: 1.2rem;
+    }
+    .cadence { display: block; margin-bottom: 13px; color: var(--lime); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    ul { padding-left: 19px; }
+    li + li { margin-top: 7px; }
+    .table-wrap { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; background: rgba(15, 36, 41, .96); font-size: .84rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    th { color: var(--mint); background: #173238; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; }
+    td { color: #d2e0dc; }
+    td:first-child { color: var(--text); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .status { color: var(--orange); font-weight: 600; }
+    .status.partial { color: var(--blue); }
+    .footer-note { margin-top: 15px; color: var(--muted); font-size: .78rem; }
+    @media screen {
+      .slide[aria-labelledby="s3"] .table-wrap { margin-top: 16px; }
+      .slide[aria-labelledby="s3"] th, .slide[aria-labelledby="s3"] td { padding: 8px 12px; }
+    }
+    .nav {
+      position: fixed;
+      z-index: 5;
+      right: clamp(18px, 4vw, 60px);
+      bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 24, 28, .96);
+      box-shadow: 0 8px 35px #0005;
+    }
+    .nav button {
+      min-width: 42px;
+      height: 38px;
+      padding: 0 13px;
+      border: 1px solid #355c5b;
+      border-radius: 999px;
+      color: var(--text);
+      background: #183137;
+      cursor: pointer;
+    }
+    .nav button:hover:not(:disabled), .nav button:focus-visible { background: #285048; outline: 2px solid var(--mint); outline-offset: 2px; }
+    .nav button:disabled { opacity: .35; cursor: default; }
+    .counter { min-width: 62px; color: var(--muted); font-size: .8rem; text-align: center; }
+    .print-hint { color: var(--muted); font-size: .75rem; }
+    @media (max-width: 800px) {
+      .grid.three, .grid.two, .flow, .flow.five { grid-template-columns: 1fr; }
+      .flow .card:not(:last-child)::after { content: "↓"; top: auto; right: 24px; bottom: -19px; }
+      .slide { min-height: 100vh; padding-bottom: 110px; }
+      .number { margin-bottom: 10px; }
+      .print-hint { display: none; }
+      table { min-width: 760px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: #102b2d; font-size: 10pt; }
+      .slide, .slide[hidden] { display: block !important; min-height: 0; height: auto; padding: 12mm; overflow: visible; background: white; break-after: page; page-break-after: always; }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+      .slide::after, .nav { display: none !important; }
+      h1 { font-size: 42pt; } h2 { font-size: 27pt; }
+      .accent, .eyebrow, .number, .cadence, th, a { color: #006c55; }
+      .muted, .lead, .card p, .card li, .footer-note, .hero-mark { color: #405957; }
+      .card, .callout, .callout.warning, table, th { color: #102b2d; background: #f0f7f4; border-color: #a4c3b9; }
+      .card strong, td, td:first-child, .tag, .chip { color: #102b2d; }
+      .status, .status.partial { color: #394d48; }
+      .grid, .flow { gap: 8px; margin-top: 15px; }
+      .card { padding: 12px; break-inside: avoid; }
+      .number { margin-bottom: 8px; }
+      .table-wrap { overflow: visible; margin-top: 12px; }
+      table { min-width: 0; font-size: 8pt; }
+      th, td { padding: 6px; border-color: #a4c3b9; }
+      .callout { margin-top: 12px; padding: 9px; }
+    }
+  </style>
+</head>
+<body>
+<main class="deck">
+  <section class="slide hero" aria-labelledby="s1">
+    <div class="eyebrow">Концепция / целевая архитектура</div>
+    <h1 id="s1">Service Desk<br><span class="accent">AI Orchestrator</span></h1>
+    <p class="lead">Помогаем команде фронт-канала банка снижать нагрузку от однотипных обращений: от сбора знаний до обработки с контролем специалиста.</p>
+    <div class="hero-mark">CodeMie × Ivanti × Confluence</div>
+    <div class="tags">
+      <span class="tag">Автозапуск по расписанию</span>
+      <span class="tag">Оркестратор + пять ролей субагентов</span>
+      <span class="tag">Человек проверяет результат</span>
+    </div>
+  </section>
+
+  <section class="slide" aria-labelledby="business">
+    <div class="eyebrow">01 / Проблема и идея</div>
+    <h2 id="business">Разработчики тратят время на первую линию</h2>
+    <p class="lead">Департамент управления данными отвечает за фронт-каналы банка, в том числе push-уведомления и SMS. Менеджеры банка регистрируют обращения клиентов в Service Desk, после чего они поступают к команде разработчиков депармента.</p>
+    <div class="grid three">
+      <article class="card">
+        <span class="number">СЕГОДНЯ</span>
+        <h3>Повторяющиеся заявки</h3>
+        <p>Разработчики от junior до team lead тратят рабочее время на разбор однотипных инцидентов вместо задач развития и сложных проблем.</p>
+      </article>
+      <article class="card">
+        <span class="number">ИДЕЯ</span>
+        <h3>Часть нагрузки — агенту</h3>
+        <p>Агент выявляет повторения, собирает согласованные знания и помогает обрабатывать подходящие типы заявок по утверждённым правилам.</p>
+      </article>
+      <article class="card">
+        <span class="number">ЦЕЛЕВОЙ РЕЗУЛЬТАТ</span>
+        <h3>Меньше ручной работы</h3>
+        <p>Команда тратит меньше человеко-часов на типовые действия; сложные случаи и проверка результата остаются за специалистом.</p>
+      </article>
+    </div>
+    <div class="callout"><strong>Масштабирование:</strong> начать с выбранных сценариев фронт-каналов, затем расширять на другие темы Service Desk после подготовки знаний, согласования доступов и тестирования.</div>
+  </section>
+
+  <section class="slide" aria-labelledby="s2">
+    <div class="eyebrow">02 / Как это работает</div>
+    <h2 id="s2">От данных к решению</h2>
+    <p class="lead">В целевой схеме оркестратор запускает этапы по расписанию без чата с администратором и сохраняет состояние каждого типа инцидента.</p>
+    <div class="flow five">
+      <article class="card">
+        <span class="cadence">01 / Каждый вечер</span>
+        <h3>01. Сбор</h3>
+        <p>Получить закрытые инциденты из Ivanti и сохранить проверенные данные.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">02 / Раз в неделю</span>
+        <h3>02. Знания</h3>
+        <p>Найти повторения за 30 дней, сформировать JSON и карточки Confluence.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">03 / Каждые 15 минут</span>
+        <h3>03. Переписка</h3>
+        <p>После подтверждения и порога собрать у экспертов знания о решении.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">04 / После согласования</span>
+        <h3>04. Создание</h3>
+        <p>Подготовить и протестировать агента для конкретного типа инцидента.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">05 / Каждые 15 минут</span>
+        <h3>05. Обработка</h3>
+        <p>Обработать подходящий инцидент и передать результат специалисту.</p>
+      </article>
+    </div>
+    <div class="callout"><strong>Контроль:</strong> оркестратор передаёт результаты между этапами, не продолжает процесс при ошибке или отсутствии согласования. Специалист проверяет и закрывает инцидент.</div>
+  </section>
+
+  <section class="slide" aria-labelledby="s3">
+    <div class="eyebrow">03 / Команда агентов</div>
+    <h2 id="s3">Оркестратор и пять ролей субагентов</h2>
+    <p class="lead">Главный агент управляет расписаниями, состояниями, передачей результатов и ошибками.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Субагент</th><th>Когда</th><th>Действия и результат</th></tr></thead>
+        <tbody>
+          <tr><td>01. Сбор Ivanti</td><td>Ежедневно вечером</td><td>Получает закрытые инциденты через разрешённый API, сохраняет номера, даты, описания, решения и метаданные. Проверяет полноту, повторы и изменения; журналирует ошибки.</td></tr>
+          <tr><td>02. Анализ и Confluence</td><td>Еженедельно</td><td>Группирует обращения за 30 дней, считает уникальные случаи, формирует JSON и карточки по стабильному ID. Готовит варианты решения и ответа; отмечает сомнительные и неполные данные.</td></tr>
+          <tr><td>03. Переписка</td><td>Проверка каждые 15 минут</td><td>При более чем 100 уникальных обращениях типа и подтверждении валидатора уточняет у экспертов решение, исключения, доступы и ответ клиенту. Связывает ответы с цепочкой, избегает дублей, напоминает через рабочий день; отсутствие ответа не означает согласия.</td></tr>
+          <tr><td>04. Создание агента</td><td>После ответов экспертов</td><td>Готовит спецификацию, получает согласования эксперта, валидатора и владельцев систем; организует создание агента и подключений, тестирование и разрешение на запуск.</td></tr>
+          <tr><td>05. Обработка инцидентов</td><td>Каждые 15 минут после разрешения</td><td>По утверждённой инструкции выполняет разрешённые действия и проверяет результат. Передаёт описание проблемы и действий специалисту на проверку до закрытия.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">При отсутствии адресата, доступа или возможности автоматизации оркестратор сохраняет причину и останавливает переход. Для каждого типа может создаваться свой агент 05; закрывает обращение специалист. Таблица показывает целевые роли; фактический состав PoC — на следующем слайде.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="poc-agents">
+    <div class="eyebrow">04 / CodeMie PoC</div>
+    <h2 id="poc-agents">Какие агенты уже созданы</h2>
+    <p class="lead">В CodeMie есть основной оркестратор проекта и отдельная мок-демонстрация. Это два разных контура; демонстрационные действия не выполняются в рабочих системах.</p>
+    <div class="grid two">
+      <article class="card">
+        <span class="number">ОСНОВНОЙ ПРОЕКТНЫЙ PoC</span>
+        <h3>Главный: ServiceDesk AI Orchestrator PoC</h3>
+        <p>К нему подключены три субагента:</p>
+        <ul>
+          <li><strong>ServiceDesk JSON Analysis Reader PoC</strong> — читает и разбирает подготовленный JSON.</li>
+          <li><strong>ServiceDesk Confluence Publisher PoC</strong> — читает страницы и создаёт карточки Confluence; обновление карточек не подключено.</li>
+          <li><strong>ServiceDesk Expert Correspondence PoC</strong> — читает карточки, готовит чек-листы и черновики для человека; отправка и получение почты не подключены.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="number">ОТДЕЛЬНЫЕ АССИСТЕНТЫ</span>
+        <h3>Не подключённый аналитик</h3>
+        <p><strong>ServiceDesk Incident Analyst PoC</strong> создан отдельно и не подключён к основному оркестратору.</p>
+        <h3>Мок-демонстрация</h3>
+        <p><strong>ServiceDesk Mock Flow Orchestrator Demo</strong> напрямую вызывает двух субагентов:</p>
+        <ul>
+          <li><strong>ServiceDesk Mock Expert Correspondence Demo</strong> — имитирует сбор знаний по типу <code>MOCK-PUSH-01</code>: готовит черновик письма, показывает вымышленный ответ эксперта и уточнение, затем составляет черновую спецификацию. Письма не отправляются, согласование не является реальным.</li>
+          <li><strong>ServiceDesk Mock Incident Worker Demo</strong> — на фиктивном <code>MOCK-INC-001</code> имитирует проверку подписки, её включение и повторную отправку тестового уведомления. Отчитывается о результате и передаёт случай MOCK-специалисту до закрытия; реальный инцидент не меняет и не закрывает.</li>
+        </ul>
+        <p>Это отдельная демонстрация с вымышленными данными и симуляцией.</p>
+      </article>
+    </div>
+    <p class="footer-note">Названия и связи сверены с открытыми чатами CodeMie и описанием проекта.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="analytics">
+    <div class="eyebrow">05 / Предварительная аналитика · часть 1</div>
+    <h2 id="analytics">Какие обращения повторялись</h2>
+    <p class="lead">Локальная выгрузка закрытых обращений группы «SMS банкинг»: дата решения — <strong>с 2 марта 2021 по 7 декабря 2026 года</strong>. Всего проанализировано 14 127 уникальных обращений.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Предварительный тип</th><th>Обращений за всю выгрузку</th></tr></thead>
+        <tbody>
+          <tr><td>Не приходят уведомления (канал может быть указан)</td><td>5 850</td></tr>
+          <tr><td>Не приходят SMS</td><td>3 601</td></tr>
+          <tr><td>Не приходят push-уведомления</td><td>2 233</td></tr>
+          <tr><td>Упоминание смены сотового оператора или провайдера</td><td>1 779</td></tr>
+          <tr><td>Не приходит код подтверждения</td><td>1 468</td></tr>
+          <tr><td>SMS о транзакциях по чужим картам</td><td>637</td></tr>
+          <tr><td>Смена или привязка доверенного номера</td><td>510</td></tr>
+          <tr><td>SMS по операциям POS-терминалов и банкоматов</td><td>319</td></tr>
+          <tr><td>Ошибочные или повторные SMS</td><td>262</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Тип «Не приходят уведомления» является общей группой и также входит в перечень 17 подготовленных карточек. Группы пересекаются и требуют проверки экспертом; количества нельзя суммировать.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="analytics-more">
+    <div class="eyebrow">06 / Предварительная аналитика · часть 2</div>
+    <h2 id="analytics-more">Другие типы из выгрузки</h2>
+    <p class="lead">Продолжение списка из 17 предварительных групп за весь период: дата решения — <strong>с 2 марта 2021 по 7 декабря 2026 года</strong>. Общая группа уведомлений приведена на предыдущем слайде.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Предварительный тип</th><th>Обращений за всю выгрузку</th></tr></thead>
+        <tbody>
+          <tr><td>Ошибки чат-бота Halyk Super App или Onlinebank</td><td>168</td></tr>
+          <tr><td>SMS о просрочке</td><td>95</td></tr>
+          <tr><td>Регистрация и восстановление доступа в Homebank</td><td>92</td></tr>
+          <tr><td>События мониторинга серверов</td><td>91</td></tr>
+          <tr><td>Ошибки при заведении подписок</td><td>81</td></tr>
+          <tr><td>SMS о выпуске карты</td><td>65</td></tr>
+          <tr><td>Ошибки входа в приложение</td><td>61</td></tr>
+          <tr><td>Не удаётся установить пароль 3D Secure</td><td>48</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Группы предварительные, могут пересекаться и требуют проверки; количества нельзя суммировать.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="economics">
+    <div class="eyebrow">07 / Экономика и измерение</div>
+    <h2 id="economics">Как измерим снижение нагрузки</h2>
+    <p class="lead">Цель — сократить затраты команды на типовые обращения. Результат считаем только для сопоставимых сценариев и рабочих дней пилота.</p>
+    <div class="grid three">
+      <article class="card">
+        <span class="number">01 / ДО АГЕНТА</span>
+        <h3>Baseline периода</h3>
+        <p>За сопоставимый предшествующий период фиксируем число обработанных случаев, фактические человеко-часы по ролям и стоимость ручной проверки. Это базовый показатель для сравнения.</p>
+      </article>
+      <article class="card">
+        <span class="number">02 / ПОСЛЕ ЗАПУСКА</span>
+        <h3>KPI пилота</h3>
+        <p>Считаем долю успешно обработанных и проверенных обращений, сокращение человеко-часов, долю ошибок и возвратов специалисту. Каждое улучшение сопоставляется с тем же типом и объёмом заявок.</p>
+      </article>
+      <article class="card">
+        <span class="number">03 / СТОИМОСТЬ</span>
+        <h3>Полная стоимость</h3>
+        <p>Сравниваем <strong>(часы до − часы после) × ставку</strong> с расходами на AI, инфраструктуру, интеграции и эксплуатацию. Продолжаем пилот только при подтверждённой экономии и допустимой доле ошибок.</p>
+      </article>
+    </div>
+    <div class="callout">Критерий решения: предварительно согласованный объём типовых обращений, сопоставимый baseline и пилотный период, допустимый уровень возвратов и полная стоимость владения.</div>
+  </section>
+
+  <section class="slide" aria-labelledby="s6">
+    <div class="eyebrow">08 / Работа с инцидентом</div>
+    <h2 id="s6">Человек принимает результат</h2>
+    <p class="lead">Субагент 05 работает только с утверждённым типом обращений и только в пределах согласованных прав.</p>
+    <div class="flow">
+      <article class="card">
+        <span class="cadence">Каждые 15 минут</span>
+        <h3>Найти</h3>
+        <p>Получить подходящие открытые инциденты и проверить критерии обработки.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">По инструкции</span>
+        <h3>Выполнить</h3>
+        <p>Предпринять разрешённые действия и проверить фактический результат.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">До закрытия</span>
+        <h3>Передать</h3>
+        <p>Переназначить специалисту с описанием проблемы, действий и результата.</p>
+      </article>
+      <article class="card">
+        <span class="cadence">Контроль человека</span>
+        <h3>Проверить и закрыть</h3>
+        <p>Специалист проверяет решение, при необходимости исправляет и закрывает инцидент.</p>
+      </article>
+    </div>
+    <div class="callout warning">Агент не закрывает инцидент самостоятельно. Неоднозначные случаи, ошибки и недоступные интеграции передаются человеку без утверждения об успешном решении.</div>
+  </section>
+
+  <section class="slide" aria-labelledby="s7">
+    <div class="eyebrow">09 / Интеграции</div>
+    <h2 id="s7">Какие MCP и подключения нужны</h2>
+    <p class="lead">MCP — один из способов дать агенту доступ к сервису; там, где есть подходящий штатный API или инструмент, отдельный MCP может не потребоваться.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Сервис / интеграция</th><th>Необходимые возможности</th><th>Состояние и что внедрить</th></tr></thead>
+        <tbody>
+          <tr><td>Ivanti API / MCP</td><td>Читать закрытые и открытые инциденты; получать детали; записывать результат и переназначать специалисту.</td><td><span class="status">Не подключён.</span> Согласовать API, документацию, сеть, сервисную учётную запись и права; создать MCP или использовать разрешённый коннектор.</td></tr>
+          <tr><td>Confluence MCP</td><td>Искать и читать знания; создавать и обновлять карточки в согласованной ветке.</td><td><span class="status partial">Частично проверен.</span> Чтение и создание работают в PoC; нужно подключить и проверить обновление, ограничить права и защититься от дублей.</td></tr>
+          <tr><td>Корпоративная почта / MCP или API</td><td>Отправлять письма, читать ответы, связывать цепочки и участников; хранить идентификаторы сообщений.</td><td><span class="status">Не подключена.</span> SMTP-инструмент предусмотрен для отправки; чтение не подтверждено и требует отдельного согласованного подключения.</td></tr>
+          <tr><td>CodeMie API / инструменты</td><td>Создавать и настраивать агентов и разрешённые подключения, проверять тесты и управлять запуском.</td><td><span class="status">Не подключена.</span> Проверить API, права и возможность автоматического создания агентов и MCP; не предполагать её наличие.</td></tr>
+          <tr><td>Другие рабочие системы</td><td>Выполнять только необходимые для утверждённого сценария операции.</td><td><span class="status">По результатам анализа.</span> Для каждой системы отдельно согласовать API или MCP, права, тестовую среду и сетевой доступ.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Необходимые операции и права определяются по каждой спецификации. Секреты хранятся в разрешённом хранилище, доступы выдаются по принципу минимума.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="s8">
+    <div class="eyebrow">10 / Этапы внедрения</div>
+    <h2 id="s8">Что нужно внедрить по этапам</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Этап</th><th>Что внедрить</th><th>Как проверить результат</th></tr></thead>
+        <tbody>
+          <tr><td>1. Сбор данных · агент 01</td><td>Ivanti API / MCP, сервисные права, ежедневный Scheduler, хранилище и контроль полноты.</td><td>Сопоставить тестовую выборку с источником; проверить повторы, пропуски, ошибки и восстановление.</td></tr>
+          <tr><td>2. Анализ и знания · агент 02</td><td>Еженедельную обработку 30 дней, JSON, Data Source и обновление Confluence через MCP / API.</td><td>Проверить полный подсчёт, границы периода, 100 / 101, стабильные ID и отсутствие дублей.</td></tr>
+          <tr><td>3. Переписка · агент 03</td><td>Подтверждение валидатора, справочник адресатов, отправку и чтение почты, 15-минутный запуск.</td><td>Проверить подтверждение личности, цепочки писем, напоминание и защиту от повторной отправки.</td></tr>
+          <tr><td>4. Создание · агент 04</td><td>Согласование спецификации; разрешённые интерфейсы CodeMie и нужные MCP / API для конкретного сценария.</td><td>Проверить создание, права, тестовые и исключительные сценарии; получить разрешение на запуск.</td></tr>
+          <tr><td>5. Обработка · агент 05</td><td>15-минутное расписание, доступ к открытым инцидентам, запись результата и переназначение специалисту.</td><td>Проверить корректные действия, передачу на проверку до закрытия, остановку и обработку ошибок.</td></tr>
+          <tr><td>6. Эксплуатация</td><td>Хранение состояния, журнал аудита, мониторинг, оповещения, ограничения доступа и защита от параллельных запусков.</td><td>Проверить восстановление после сбоев, непрерывность расписаний и возможность безопасной остановки.</td></tr>
+          <tr><td>7. Оценка эффекта</td><td>Согласовать учёт активного времени разработчиков и стоимость AI и интеграций до и после пилота.</td><td>Сравнить человеко-часы в день, качество обработки и полную стоимость за сопоставимые периоды.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footer-note">Scheduler и надёжное хранилище состояния — отдельные возможности платформы или согласованных сервисов, не обязательно MCP.</p>
+  </section>
+
+  <section class="slide" aria-labelledby="s9">
+    <div class="eyebrow">11 / Текущая точка</div>
+    <h2 id="s9">Что уже есть и что остаётся</h2>
+    <div class="grid two">
+      <article class="card">
+        <span class="number">УЖЕ СДЕЛАНО</span>
+        <h3>Работающий PoC отдельных шагов</h3>
+        <ul>
+          <li>Созданы непубличные ассистенты оркестрации, чтения JSON, публикации и подготовки переписки.</li>
+          <li>Локально проанализировано 14 127 строк; подготовлены 17 предварительных групп.</li>
+          <li>В Confluence созданы 17 карточек; проверены отдельные вызовы агентов и сценарий остановки без достаточного подтверждения.</li>
+          <li>Проверена <a href="https://codemie.homebank.kz/chats/2110ceb7-f246-4f86-8f7c-ad54f5c25b56">мок-демонстрация</a>: вымышленная переписка и текстовая имитация обработки и передачи специалисту, без реальных писем и изменений в Ivanti. Демо-ассистенты созданы вручную.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="number">ЕЩЁ НЕ ПОДТВЕРЖДЕНО</span>
+        <h3>До автономного процесса</h3>
+        <ul>
+          <li>Ivanti API, автоматический ежедневный сбор и полноценный анализ.</li>
+          <li>Обновление карточек агентом, отправка и чтение корпоративной почты.</li>
+          <li>Фактические запуски Scheduler, надёжное состояние и защита от дублей.</li>
+          <li>Автоматическое создание агентов и MCP; согласование и проверка специалистом в Ivanti.</li>
+        </ul>
+      </article>
+    </div>
+    <p class="footer-note">Источник: <a href="SERVICE_DESK_AI_ORCHESTRATOR.md">описание проекта и текущего PoC</a>.</p>
+  </section>
+</main>
+<nav class="nav" aria-label="Навигация по презентации" hidden>
+  <span class="print-hint">← → &nbsp;·&nbsp; Ctrl+P — PDF</span>
+  <button type="button" id="prev" aria-label="Предыдущий слайд">←</button>
+  <span id="counter" class="counter" aria-live="polite"></span>
+  <button type="button" id="next" aria-label="Следующий слайд">→</button>
+</nav>
+<script>
+  (() => {
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const nav = document.querySelector('.nav');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const counter = document.getElementById('counter');
+    let index = 0;
+    function showSlide(nextIndex) {
+      index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+      slides.forEach((slide, i) => { slide.hidden = i !== index; });
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      history.replaceState(null, '', `#slide-${String(index + 1).padStart(2, '0')}`);
+      window.scrollTo(0, 0);
+    }
+    prev.addEventListener('click', () => showSlide(index - 1));
+    next.addEventListener('click', () => showSlide(index + 1));
+    document.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); showSlide(index + 1); }
+      if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); showSlide(index - 1); }
+    });
+    window.addEventListener('hashchange', () => {
+      const match = /^#slide-(\d{2})$/.exec(location.hash);
+      if (match) showSlide(Number(match[1]) - 1);
+    });
+    nav.hidden = false;
+    const initialMatch = /^#slide-(\d{2})$/.exec(location.hash);
+    showSlide(initialMatch ? Number(initialMatch[1]) - 1 : 0);
+  })();
+</script>
+</body>
+</html>
